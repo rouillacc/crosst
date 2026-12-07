@@ -725,7 +725,8 @@
                     </table>
                 </div>
 
-                <button class="btn-main s6" onclick="analyzeS6Wod1()">🔍 Analyser mon contrat E2MOM</button>
+                <button type="button" class="btn-main s6" onclick="analyzeS6Wod1()">🔍 Analyser mon contrat E2MOM</button>
+                <button type="button" class="btn-main" id="btn-save-s6-wod1" style="background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 15px rgba(16,185,129,0.35); margin-top: 0.4rem;" onclick="saveS6Wod1Only()">📤 Enregistrer le score WOD 1 sur le profil</button>
                 <div id="s6-feedback-box" style="display:none; margin-top:1rem;"></div>
             </div>
 
@@ -742,7 +743,7 @@
                     <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.6rem;">Athlète 1 : <strong id="s6-ath1-display" style="color:var(--primary);"></strong></div>
                     <span style="font-size:0.75rem; color:var(--text-muted);">2e Athlète (Partenaire) :</span>
                     <div class="select-wrapper">
-                        <select id="s6-athlete2" style="margin-bottom:0.8rem;"><option value="">-- Choisir le 2e athlète --</option></select>
+                        <select id="s6-athlete2" onchange="updateS6SplitHeaders()" style="margin-bottom:0.8rem;"><option value="">-- Choisir le 2e athlète --</option></select>
                     </div>
                     <div class="eval-grid-2">
                         <div>
@@ -756,15 +757,69 @@
                     </div>
                 </div>
 
-                <label>Temps de référence estimé :</label>
-                <div class="eval-grid-2">
-                    <div>
-                        <span style="font-size:0.75rem; color:var(--text-muted);">Minutes</span>
-                        <input type="number" class="main-input" id="s6-tw-min" placeholder="Ex: 2" min="0" max="30" style="margin-bottom:0.5rem;">
+                <!-- RÉPARTITION PAR ATELIER -->
+                <label>📋 Répartition des ateliers entre les 2 athlètes :</label>
+                <p style="font-size:0.75rem; color:var(--text-muted); margin:-0.2rem 0 0.6rem 0;">Notez comment vous vous partagez les répétitions ou les séries sur chaque atelier (ex: <em>2x10</em>, <em>20 / 20</em>, <em>relais de 5</em>).</p>
+                <div class="s6-matrix-wrap" style="margin-bottom:1rem;">
+                    <table class="s6-matrix" style="min-width:100%;">
+                        <thead>
+                            <tr>
+                                <th style="text-align:left; padding-left:10px; width:36%;">Atelier</th>
+                                <th id="s6-split-th1" style="color:var(--primary); width:32%;">Athlète 1</th>
+                                <th id="s6-split-th2" style="color:var(--secondary); width:32%;">Athlète 2</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="text-align:left; padding-left:10px; font-size:0.78rem;">40 M. Climbers</td>
+                                <td style="padding:5px;"><input type="text" id="s6-split-mc-a1" placeholder="Ex: 2x10" style="width:100%; padding:7px 6px; margin:0; font-size:0.82rem; border-radius:8px;"></td>
+                                <td style="padding:5px;"><input type="text" id="s6-split-mc-a2" placeholder="Ex: 2x10" style="width:100%; padding:7px 6px; margin:0; font-size:0.82rem; border-radius:8px;"></td>
+                            </tr>
+                            <tr>
+                                <td style="text-align:left; padding-left:10px; font-size:0.78rem;">20 Pompes</td>
+                                <td style="padding:5px;"><input type="text" id="s6-split-pu-a1" placeholder="Ex: 2x5" style="width:100%; padding:7px 6px; margin:0; font-size:0.82rem; border-radius:8px;"></td>
+                                <td style="padding:5px;"><input type="text" id="s6-split-pu-a2" placeholder="Ex: 2x5" style="width:100%; padding:7px 6px; margin:0; font-size:0.82rem; border-radius:8px;"></td>
+                            </tr>
+                            <tr>
+                                <td style="text-align:left; padding-left:10px; font-size:0.78rem;">30 Squats</td>
+                                <td style="padding:5px;"><input type="text" id="s6-split-sq-a1" placeholder="Ex: 15" style="width:100%; padding:7px 6px; margin:0; font-size:0.82rem; border-radius:8px;"></td>
+                                <td style="padding:5px;"><input type="text" id="s6-split-sq-a2" placeholder="Ex: 15" style="width:100%; padding:7px 6px; margin:0; font-size:0.82rem; border-radius:8px;"></td>
+                            </tr>
+                            <tr>
+                                <td style="text-align:left; padding-left:10px; font-size:0.78rem;">80 J. Jacks</td>
+                                <td style="padding:5px;"><input type="text" id="s6-split-jj-a1" placeholder="Ex: 2x20" style="width:100%; padding:7px 6px; margin:0; font-size:0.82rem; border-radius:8px;"></td>
+                                <td style="padding:5px;"><input type="text" id="s6-split-jj-a2" placeholder="Ex: 2x20" style="width:100%; padding:7px 6px; margin:0; font-size:0.82rem; border-radius:8px;"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- TEMPS ESTIMÉ VS TEMPS RÉEL -->
+                <div style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.35); border-radius:12px; padding:0.85rem; margin-bottom:0.9rem;">
+                    <label style="color:var(--warning); margin-bottom:0.4rem;">🎯 1. Temps ESTIMÉ (Projet avant le départ) :</label>
+                    <div class="eval-grid-2">
+                        <div>
+                            <span style="font-size:0.75rem; color:var(--text-muted);">Minutes estimées</span>
+                            <input type="number" class="main-input" id="s6-tw-est-min" placeholder="Ex: 2" min="0" max="30" style="margin-bottom:0.2rem;">
+                        </div>
+                        <div>
+                            <span style="font-size:0.75rem; color:var(--text-muted);">Secondes estimées</span>
+                            <input type="number" class="main-input" id="s6-tw-est-sec" placeholder="Ex: 50" min="0" max="59" style="margin-bottom:0.2rem;">
+                        </div>
                     </div>
-                    <div>
-                        <span style="font-size:0.75rem; color:var(--text-muted);">Secondes</span>
-                        <input type="number" class="main-input" id="s6-tw-sec" placeholder="Ex: 55" min="0" max="59" style="margin-bottom:0.5rem;">
+                </div>
+
+                <div style="background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.35); border-radius:12px; padding:0.85rem; margin-bottom:0.9rem;">
+                    <label style="color:var(--success); margin-bottom:0.4rem;">⏱️ 2. Temps RÉEL réalisé (Chrono final) :</label>
+                    <div class="eval-grid-2">
+                        <div>
+                            <span style="font-size:0.75rem; color:var(--text-muted);">Minutes réelles</span>
+                            <input type="number" class="main-input" id="s6-tw-min" placeholder="Ex: 2" min="0" max="30" style="margin-bottom:0.2rem;">
+                        </div>
+                        <div>
+                            <span style="font-size:0.75rem; color:var(--text-muted);">Secondes réelles</span>
+                            <input type="number" class="main-input" id="s6-tw-sec" placeholder="Ex: 55" min="0" max="59" style="margin-bottom:0.2rem;">
+                        </div>
                     </div>
                 </div>
 
@@ -781,7 +836,7 @@
                     </tr>
                 </table>
 
-                <button class="btn-main prof" style="margin-top:0.8rem;" onclick="analyzeS6Wod2()">🔍 Analyser le Team WOD</button>
+                <button type="button" class="btn-main prof" style="margin-top:0.8rem;" onclick="analyzeS6Wod2()">🔍 Analyser le Team WOD</button>
                 <div id="s6-tw-feedback" style="display:none; margin-top:1rem;"></div>
             </div>
 
@@ -797,7 +852,7 @@
                 </div>
             </div>
 
-            <button class="btn-main" id="btn-save-s6" onclick="saveSession6()">📤 ENREGISTRER MA RÉPÉTITION GÉNÉRALE</button>
+            <button class="btn-main" id="btn-save-s6" onclick="saveSession6()">📤 ENREGISTRER MA RÉPÉTITION GÉNÉRALE COMPLÈTE</button>
             <button class="btn-secondary" onclick="navTo('view-student-menu')">Retour au menu</button>
         </div>
 
@@ -2084,9 +2139,27 @@
             }
         }
 
+        function updateS6SplitHeaders() {
+            const th1 = document.getElementById('s6-split-th1');
+            const th2 = document.getElementById('s6-split-th2');
+            const ath2 = document.getElementById('s6-athlete2')?.value;
+            if (th1) th1.textContent = currentAthlete ? currentAthlete.split(' ')[0] : 'Athlète 1';
+            if (th2) th2.textContent = ath2 ? ath2.split(' ')[0] : 'Athlète 2';
+        }
+
+        function getS6SplitData() {
+            return {
+                mc: { a1: (document.getElementById('s6-split-mc-a1')?.value || '').trim(), a2: (document.getElementById('s6-split-mc-a2')?.value || '').trim() },
+                pu: { a1: (document.getElementById('s6-split-pu-a1')?.value || '').trim(), a2: (document.getElementById('s6-split-pu-a2')?.value || '').trim() },
+                sq: { a1: (document.getElementById('s6-split-sq-a1')?.value || '').trim(), a2: (document.getElementById('s6-split-sq-a2')?.value || '').trim() },
+                jj: { a1: (document.getElementById('s6-split-jj-a1')?.value || '').trim(), a2: (document.getElementById('s6-split-jj-a2')?.value || '').trim() }
+            };
+        }
+
         function startSession6() {
             currentSessionId = "S6";
             populateTeamWodSelectors('s6');
+            updateS6SplitHeaders();
             s6RoundsStatus = [true, true, true, true, true];
             for (let r = 1; r <= 5; r++) {
                 setS6RoundStatus(r, true);
@@ -2098,13 +2171,52 @@
             updateS6MatrixHeaders();
             recalcS6MatrixTotals();
             document.getElementById('s6-feedback-box').style.display = 'none';
+
+            ['mc', 'pu', 'sq', 'jj'].forEach(k => {
+                if (document.getElementById(`s6-split-${k}-a1`)) document.getElementById(`s6-split-${k}-a1`).value = '';
+                if (document.getElementById(`s6-split-${k}-a2`)) document.getElementById(`s6-split-${k}-a2`).value = '';
+            });
+            document.getElementById('s6-tw-est-min').value = '';
+            document.getElementById('s6-tw-est-sec').value = '';
             document.getElementById('s6-tw-min').value = '';
             document.getElementById('s6-tw-sec').value = '';
             document.getElementById('s6-tw-norep').value = 0;
             document.getElementById('s6-tw-feedback').style.display = 'none';
+
             s6Analysis = null; s6TwAnalysis = null;
             document.getElementById('s6-grade-summary').innerHTML = '<p style="text-align:center; color:var(--text-muted); font-size:0.85rem;">Renseigne puis analyse le WOD 1 et le Team WOD pour afficher le détail de la note.</p>';
             navTo('view-s6');
+        }
+
+        async function saveS6Wod1Only() {
+            if (!currentAthlete || !currentClass) return showAlert("⚠️ Sélectionne d'abord un élève.");
+            analyzeS6Wod1();
+            const j1 = document.getElementById('s6-juge1')?.value || currentJudge;
+
+            const payload = {
+                timestamp: new Date(),
+                classe: currentClass,
+                juge: j1,
+                athlete: currentAthlete,
+                seance: "S6",
+                type: "repetition",
+                wod1: s6Analysis,
+                teamWodRef: null,
+                noteDetail: s6Analysis.noteDetail || null
+            };
+
+            const btn = document.getElementById('btn-save-s6-wod1');
+            btn.textContent = "⏳ Enregistrement WOD 1...";
+            btn.disabled = true;
+            try {
+                const status = await savePayloadSafely(payload);
+                showAlert(status === 'cloud' ? "✅ Score WOD 1 enregistré sur le profil !" : "📶 Score WOD 1 sauvegardé hors-ligne !");
+            } catch (e) {
+                showAlert("⚠️ Score WOD 1 sauvegardé localement.");
+            } finally {
+                btn.textContent = "📤 Enregistrer le score WOD 1 sur le profil";
+                btn.disabled = false;
+            }
         }
 
         function getMovementSpecificTips(mvts, levels, mvtNoReps, mvtMatrix, failedRounds) {
@@ -2385,6 +2497,11 @@
         }
 
         function analyzeS6Wod2() {
+            const estM = parseInt(document.getElementById('s6-tw-est-min').value) || 0;
+            const estS = parseInt(document.getElementById('s6-tw-est-sec').value) || 0;
+            const estTotalSec = estM * 60 + estS;
+            const estTimeStr = estTotalSec > 0 ? `${estM}'${String(estS).padStart(2, '0')}"` : 'Non renseigné';
+
             const m = parseInt(document.getElementById('s6-tw-min').value) || 0;
             const s = parseInt(document.getElementById('s6-tw-sec').value) || 0;
             const noRep = parseInt(document.getElementById('s6-tw-norep').value) || 0;
@@ -2392,15 +2509,26 @@
             const j1 = document.getElementById('s6-juge1').value || currentJudge;
             const j2 = document.getElementById('s6-juge2').value || '';
             const totalSec = m * 60 + s;
-            if (totalSec <= 0) return showAlert("⚠️ Saisis le temps du Team WOD.");
+            if (totalSec <= 0) return showAlert("⚠️ Saisis le temps RÉEL réalisé au Team WOD.");
 
             const timeStr = `${m}'${String(s).padStart(2, '0')}"`;
             const estPts = getPtsTempsWod2(totalSec);
             const prof = getTeamWodProfile(totalSec, noRep, currentAthlete, athlete2, j1, j2);
+            const split = getS6SplitData();
+
+            let deltaTxt = '';
+            if (estTotalSec > 0) {
+                const diff = totalSec - estTotalSec;
+                if (diff === 0) deltaTxt = `<span style="color:var(--success); font-weight:800;">🎯 Pile sur le temps estimé !</span>`;
+                else if (diff < 0) deltaTxt = `<span style="color:var(--success); font-weight:800;">⚡ ${Math.abs(diff)}s plus rapide que l'estimation (${estTimeStr})</span>`;
+                else deltaTxt = `<span style="color:var(--warning); font-weight:800;">⏱️ +${diff}s par rapport à l'estimation (${estTimeStr})</span>`;
+            }
 
             s6TwAnalysis = {
+                estMin: estM, estSec: estS, estTotalSec, estTimeStr,
                 min: m, sec: s, totalSec, timeStr, noRep, estPts,
                 athlete2, juge1: j1, juge2: j2,
+                split,
                 profilTitle: prof.title, profilDesc: prof.desc, badge: prof.badge
             };
 
@@ -2409,7 +2537,8 @@
             box.innerHTML = `
                 <div style="background:rgba(0,0,0,0.3); border:2px solid ${prof.color}; border-radius:12px; padding:1rem; text-align:center;">
                     <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">Binôme : <strong>${prof.duoLabel}</strong> • Juge(s) : <strong>${prof.jugesLabel}</strong></div>
-                    <div class="badge ${prof.badge}" style="margin-bottom:0.5rem;">⏱️ ${timeStr} (Barème : ${estPts}/3 pts) • ❌ ${noRep} No-Rep</div>
+                    <div class="badge ${prof.badge}" style="margin-bottom:0.4rem;">⏱️ Réel : ${timeStr} (Barème : ${estPts}/3 pts) • ❌ ${noRep} No-Rep</div>
+                    ${deltaTxt ? `<div style="font-size:0.8rem; margin-bottom:0.5rem;">${deltaTxt}</div>` : ''}
                     <div style="font-weight:900; color:${prof.color}; font-size:1.1rem; margin-bottom:0.4rem;">${prof.title}</div>
                     <p style="font-size:0.85rem; color:var(--text-main); margin:0;">${prof.desc}</p>
                 </div>
@@ -2419,6 +2548,12 @@
 
         async function saveSession6() {
             if (!s6Analysis) analyzeS6Wod1();
+
+            const estM = parseInt(document.getElementById('s6-tw-est-min').value) || 0;
+            const estS = parseInt(document.getElementById('s6-tw-est-sec').value) || 0;
+            const estTotalSec = estM * 60 + estS;
+            const estTimeStr = estTotalSec > 0 ? `${estM}'${String(estS).padStart(2, '0')}"` : 'Non renseigné';
+
             const m = parseInt(document.getElementById('s6-tw-min').value) || 0;
             const s = parseInt(document.getElementById('s6-tw-sec').value) || 0;
             if (!s6TwAnalysis && (m > 0 || s > 0)) analyzeS6Wod2();
@@ -2428,6 +2563,13 @@
             const j1 = (s6TwAnalysis && s6TwAnalysis.juge1) || document.getElementById('s6-juge1').value || currentJudge;
             const j2 = (s6TwAnalysis && s6TwAnalysis.juge2) || document.getElementById('s6-juge2').value || '';
             const ath2 = (s6TwAnalysis && s6TwAnalysis.athlete2) || document.getElementById('s6-athlete2').value || '';
+            const split = getS6SplitData();
+
+            const teamWodPayload = s6TwAnalysis || {
+                estMin: estM, estSec: estS, estTotalSec, estTimeStr,
+                min: m, sec: s, totalSec: twSec, timeStr: twStr,
+                athlete2: ath2, juge1: j1, juge2: j2, split
+            };
 
             const payload = {
                 timestamp: new Date(),
@@ -2439,7 +2581,7 @@
                 seance: "S6",
                 type: "repetition",
                 wod1: s6Analysis,
-                teamWodRef: s6TwAnalysis || { min: m, sec: s, totalSec: twSec, timeStr: twStr, athlete2: ath2, juge1: j1, juge2: j2 },
+                teamWodRef: teamWodPayload,
                 noteDetail: s6Analysis.noteDetail || null
             };
 
@@ -2448,6 +2590,12 @@
             try {
                 const status = await savePayloadSafely(payload);
                 if (ath2 && twSec > 0) {
+                    const invertedSplit = {
+                        mc: { a1: split.mc.a2, a2: split.mc.a1 },
+                        pu: { a1: split.pu.a2, a2: split.pu.a1 },
+                        sq: { a1: split.sq.a2, a2: split.sq.a1 },
+                        jj: { a1: split.jj.a2, a2: split.jj.a1 }
+                    };
                     const partnerPayload = {
                         timestamp: new Date(),
                         classe: currentClass,
@@ -2458,7 +2606,7 @@
                         seance: "S6",
                         type: "repetition",
                         wod1: { contrat: s6Analysis.contrat, totalNoRep: s6TwAnalysis ? s6TwAnalysis.noRep : 0, title: `🤝 Team WOD S6 avec ${currentAthlete}`, badge: s6TwAnalysis ? s6TwAnalysis.badge : 'badge-gris' },
-                        teamWodRef: Object.assign({}, payload.teamWodRef, { athlete2: currentAthlete })
+                        teamWodRef: Object.assign({}, teamWodPayload, { athlete2: currentAthlete, split: invertedSplit })
                     };
                     await savePayloadSafely(partnerPayload);
                 }
@@ -2468,7 +2616,7 @@
                 showAlert("⚠️ Sauvegardé localement.");
                 loadHistorique(true);
             } finally {
-                btn.textContent = "📤 ENREGISTRER MA RÉPÉTITION GÉNÉRALE"; btn.disabled = false;
+                btn.textContent = "📤 ENREGISTRER MA RÉPÉTITION GÉNÉRALE COMPLÈTE"; btn.disabled = false;
             }
         }
 
@@ -3037,10 +3185,14 @@
                             </div>`;
                     } else if (d.seance === "S6" || d.type === "repetition") {
                         const w = d.wod1 || { contrat: 20, totalNoRep: 0, title: '', badge: 'badge-gris' };
-                        const twTxt = (d.teamWodRef && d.teamWodRef.totalSec > 0) ? ` • Réf WOD2 : ${d.teamWodRef.timeStr}` : '';
+                        const tw = d.teamWodRef;
+                        const twTxt = (tw && tw.totalSec > 0) ? ` • Réel WOD2 : ${tw.timeStr}${tw.estTotalSec > 0 ? ` (Est: ${tw.estTimeStr})` : ''}` : '';
                         const mvtsTxt = (w.movements && w.levels) ? `<div style="font-size:0.74rem; color:var(--text-muted); margin-bottom:4px;">🏋️ ${w.movements.map((m, idx) => `${m} N${w.levels[idx]}${w.mvtNoReps ? ` (${w.mvtNoReps[idx]} NR)` : ''}`).join(' • ')}</div>` : '';
                         const roundsIconsTxt = w.roundsStatus ? `<div style="font-size:0.75rem; margin-bottom:4px;">Rounds : ${w.roundsStatus.map((ok, idx) => `R${idx+1}${ok ? '✅' : '❌'}`).join(' ')}</div>` : '';
-                        const duoTxt = (d.partenaire || d.teamWodRef?.athlete2) ? `<div style="font-size:0.75rem; color:var(--secondary); margin-top:4px;">🤝 Binôme WOD 2 : ${d.partenaire || d.teamWodRef.athlete2}${d.teamWodRef?.profilTitle ? ' • ' + d.teamWodRef.profilTitle : ''}</div>` : '';
+                        const duoTxt = (d.partenaire || tw?.athlete2) ? `<div style="font-size:0.75rem; color:var(--secondary); margin-top:4px;">🤝 Binôme WOD 2 : ${d.partenaire || tw.athlete2}${tw?.profilTitle ? ' • ' + tw.profilTitle : ''}</div>` : '';
+                        const sp = tw?.split;
+                        const hasSplit = sp && (sp.mc?.a1 || sp.mc?.a2 || sp.pu?.a1 || sp.pu?.a2 || sp.sq?.a1 || sp.sq?.a2 || sp.jj?.a1 || sp.jj?.a2);
+                        const splitTxt = hasSplit ? `<div style="font-size:0.72rem; color:var(--text-muted); margin-top:4px; background:rgba(0,0,0,0.22); padding:5px 8px; border-radius:6px;">📋 Répartition : MC (${sp.mc.a1 || '-'} / ${sp.mc.a2 || '-'}) • Pompes (${sp.pu.a1 || '-'} / ${sp.pu.a2 || '-'}) • Squats (${sp.sq.a1 || '-'} / ${sp.sq.a2 || '-'}) • Jacks (${sp.jj.a1 || '-'} / ${sp.jj.a2 || '-'})</div>` : '';
                         listDiv.innerHTML += `
                             <div class="card" style="padding:1rem;">
                                 <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:0.5rem; margin-bottom:0.5rem;">
@@ -3054,6 +3206,7 @@
                                     <span style="font-weight:bold;">${w.title}</span>
                                 </div>
                                 ${duoTxt}
+                                ${splitTxt}
                             </div>`;
                     } else if (d.seance === "EVAL" || d.type === "evaluation") {
                         const ev = d.evaluation;
@@ -3128,301 +3281,299 @@
                 const total = rec ? (session === 'S6' ? Number(nd.noteFinale ?? auto) : Number(ev.noteFinale ?? auto)) : null;
                 const safeName = String(name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
                 return `<tr style="border-bottom:1px solid rgba(255,255,255,.08);">
-                    <td style="padding:.55rem .4rem; min-width:140px;"><strong>${safeName}</strong><div style="font-size:.68rem;color:var(--text-muted);">${rec ? `Automatique : ${auto.toFixed(2)}/12` : 'Résultat non enregistré'}</div></td>
-                    <td style="padding:.4rem; min-width:105px;"><label style="font-size:.68rem;">Juge /4</label><select id="teacher-juge-${i}" ${rec ? '' : 'disabled'} style="width:100%;">${teacherGradeOptions(juge)}</select></td>
-                    <td style="padding:.4rem; min-width:105px;"><label style="font-size:.68rem;">Prépa /4</label><select id="teacher-prepa-${i}" ${rec ? '' : 'disabled'} style="width:100%;">${teacherGradeOptions(prepa)}</select></td>
-                    <td style="padding:.4rem; min-width:95px; text-align:center;"><strong id="teacher-total-${i}">${rec ? total.toFixed(2) + '/20' : '—'}</strong></td>
-                    <td style="padding:.4rem; min-width:100px;"><button class="btn-main prof" type="button" style="padding:.55rem .7rem;font-size:.75rem;" onclick="saveTeacherGradeRow(${i})" ${rec ? '' : 'disabled'}>${rec ? '💾 Enregistrer' : 'En attente'}</button></td>
+                    <td style="padding:.55rem .4rem; min-width:140px;"><strong>${safeName}</strong><div style="font-size:.7rem;color:${rec ? 'var(--success)' : 'var(--warning)'};">${rec ? 'Résultat enregistré' : 'Sans résultat enregistré'}</div></td>
+                    <td style="padding:.55rem .4rem; font-weight:700;">${rec ? `${auto.toFixed(2).replace('.00','')}/12` : '—'}</td>
+                    <td style="padding:.55rem .4rem;"><select id="tg-juge-${i}" ${rec ? '' : 'disabled'} onchange="updateTeacherRowPreview(${i})" style="min-width:96px; margin-bottom:0; padding:.45rem; font-size:.82rem;">${teacherGradeOptions(juge)}</select></td>
+                    <td style="padding:.55rem .4rem;"><select id="tg-prepa-${i}" ${rec ? '' : 'disabled'} onchange="updateTeacherRowPreview(${i})" style="min-width:96px; margin-bottom:0; padding:.45rem; font-size:.82rem;">${teacherGradeOptions(prepa)}</select></td>
+                    <td style="padding:.55rem .4rem; font-weight:900; color:#eab308;" id="tg-total-${i}" data-auto="${auto ?? ''}">${rec ? `${total.toFixed(2).replace('.00','')}/20` : '—'}</td>
+                    <td style="padding:.55rem .4rem;"><button type="button" class="btn-compact" ${rec ? '' : 'disabled'} onclick="saveTeacherGradeForIndex(${i})">Enregistrer</button></td>
                 </tr>`;
             }).join('');
-            host.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="text-align:left;color:var(--text-muted);"><th style="padding:.4rem;">Élève</th><th style="padding:.4rem;">Juge / Coach</th><th style="padding:.4rem;">Préparation</th><th style="padding:.4rem;text-align:center;">Total</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
-            roster.forEach((name, i) => {
-                const rec = getTeacherGradeRecord(name, session);
-                if (!rec) return;
-                const nd = rec.noteDetail || {}, ev = rec.evaluation || {};
-                const auto = session === 'S6' ? Number(nd.noteAuto ?? ((nd.noteMaitrise || 0) + (nd.notePerf || 0))) : Number((ev.noteMaitrise || 0) + (ev.notePerf || 0));
-                const refresh = () => {
-                    const j = parseFloat(document.getElementById(`teacher-juge-${i}`).value) || 0;
-                    const p = parseFloat(document.getElementById(`teacher-prepa-${i}`).value) || 0;
-                    document.getElementById(`teacher-total-${i}`).textContent = (auto + j + p).toFixed(2) + '/20';
-                };
-                document.getElementById(`teacher-juge-${i}`).addEventListener('change', refresh);
-                document.getElementById(`teacher-prepa-${i}`).addEventListener('change', refresh);
-            });
+            host.innerHTML = `<table class="prof-table" style="width:100%; border-collapse:collapse; font-size:.82rem;"><thead><tr><th style="text-align:left;padding:.45rem;">Élève</th><th style="padding:.45rem;">Auto /12</th><th style="padding:.45rem;">Juge /4</th><th style="padding:.45rem;">Prépa /4</th><th style="padding:.45rem;">Note /20</th><th style="padding:.45rem;">Action</th></tr></thead><tbody>${rows}</tbody></table>`;
         }
 
-        async function saveTeacherGradeRow(index) {
-            const athlete = (currentRoster || [])[index];
+        function updateTeacherRowPreview(index) {
+            const totalCell = document.getElementById(`tg-total-${index}`);
+            const auto = parseFloat(totalCell?.dataset?.auto);
+            if (!totalCell || Number.isNaN(auto)) return;
+            const juge = parseFloat(document.getElementById(`tg-juge-${index}`)?.value) || 0;
+            const prepa = parseFloat(document.getElementById(`tg-prepa-${index}`)?.value) || 0;
+            totalCell.textContent = `${(auto + juge + prepa).toFixed(2).replace('.00','')}/20`;
+        }
+
+        async function saveTeacherGradeForIndex(index) {
+            const student = (currentRoster || [])[index];
             const session = document.getElementById('teacher-grade-session')?.value || 'S6';
-            const rec = getTeacherGradeRecord(athlete, session);
-            if (!athlete || !rec?._docId) return showAlert('⚠️ Aucun résultat enregistré pour cet élève dans cette séance.');
-            const ptsJuge = parseFloat(document.getElementById(`teacher-juge-${index}`).value) || 0;
-            const ptsPrepa = parseFloat(document.getElementById(`teacher-prepa-${index}`).value) || 0;
-            const nd = rec.noteDetail || {}, ev = rec.evaluation || {};
-            const auto = session === 'S6' ? Number(nd.noteAuto ?? ((nd.noteMaitrise || 0) + (nd.notePerf || 0))) : Number((ev.noteMaitrise || 0) + (ev.notePerf || 0));
-            const noteFinale = +(auto + ptsJuge + ptsPrepa).toFixed(2);
+            if (!student) return showAlert('⚠️ Élève introuvable.');
+            const rec = getTeacherGradeRecord(student, session);
+            if (!rec || !rec._docId) return showAlert(`⚠️ ${student} n'a pas encore enregistré ${session === 'S6' ? 'sa répétition S6' : 'son évaluation'}.`);
+            const ptsJuge = parseFloat(document.getElementById(`tg-juge-${index}`)?.value) || 0;
+            const ptsPrepa = parseFloat(document.getElementById(`tg-prepa-${index}`)?.value) || 0;
             try {
-                const ref = db.collection('resultats').doc(rec._docId);
                 if (session === 'S6') {
-                    await ref.update({ 'noteDetail.ptsJuge': ptsJuge, 'noteDetail.ptsPrepa': ptsPrepa, 'noteDetail.noteFinale': noteFinale, 'noteDetail.noteAuto': auto, teacherGradeUpdatedAt: new Date() });
-                    rec.noteDetail = Object.assign({}, nd, { ptsJuge, ptsPrepa, noteFinale, noteAuto: auto });
+                    const nd = Object.assign({}, rec.noteDetail || {});
+                    const auto = Number(nd.noteAuto ?? ((nd.noteMaitrise || 0) + (nd.notePerf || 0)));
+                    nd.ptsJuge = ptsJuge; nd.ptsPrepa = ptsPrepa; nd.noteAuto = auto; nd.noteFinale = +(auto + ptsJuge + ptsPrepa).toFixed(2);
+                    await db.collection('resultats').doc(rec._docId).update({ noteDetail: nd, 'wod1.noteDetail': nd });
                 } else {
-                    await ref.update({ 'evaluation.ptsJuge': ptsJuge, 'evaluation.ptsPrepa': ptsPrepa, 'evaluation.noteFinale': noteFinale, 'evaluation.badge': getBadgeClass(Math.round(noteFinale / 20 * 100)), teacherGradeUpdatedAt: new Date() });
-                    rec.evaluation = Object.assign({}, ev, { ptsJuge, ptsPrepa, noteFinale, badge: getBadgeClass(Math.round(noteFinale / 20 * 100)) });
+                    const ev = Object.assign({}, rec.evaluation || {});
+                    const auto = Number((ev.noteMaitrise || 0) + (ev.notePerf || 0));
+                    ev.ptsJuge = ptsJuge; ev.ptsPrepa = ptsPrepa; ev.noteFinale = +(auto + ptsJuge + ptsPrepa).toFixed(2);
+                    ev.badge = getBadgeClass(Math.round((ev.noteFinale / 20) * 100));
+                    await db.collection('resultats').doc(rec._docId).update({ evaluation: ev });
                 }
-                showAlert(`✅ ${athlete} : ${noteFinale}/20 enregistré.`);
-                renderTeacherGradeRoster();
+                showAlert(`✅ Points enregistrés pour ${student}`);
                 await loadClassMatrix();
-            } catch (e) { console.error(e); showAlert(`❌ Impossible d’enregistrer la note de ${athlete}. Vérifie la connexion.`); }
-        }
-
-        async function loadClassMatrix() {
-            const classId = document.getElementById('filter-class').value;
-            const tbody = document.getElementById('matrix-body');
-            if(!classId) { tbody.innerHTML = '<tr><td colspan="10" style="color:var(--text-muted);">Sélectionnez une classe.</td></tr>'; document.getElementById('prof-class-summary').innerHTML=''; currentRoster=[]; profMatrixData={}; return; }
-            tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;">⏳ Construction du tableau...</td></tr>';
-            
-            try {
-                const classDoc = await db.collection('classes').doc(classId).get();
-                if(!classDoc.exists) { tbody.innerHTML = '<tr><td colspan="10" style="color:var(--danger);">Classe introuvable.</td></tr>'; return; }
-                currentRoster = classDoc.data().students || [];
-                
-                const snapshot = await db.collection('resultats').where('classe', '==', classId).get();
-                let profRawData = []; snapshot.forEach(doc => profRawData.push(Object.assign({ _docId: doc.id }, doc.data())));
-                const localClassPending = getLocalPendingForClass(classId);
-                if (localClassPending.length > 0) profRawData = profRawData.concat(localClassPending);
-                currentClassRecords = profRawData.slice();
-                renderTeacherGradeRoster();
-                
-                let studentData = {};
-                currentRoster.forEach(s => { studentData[s] = { S1: null, S2: null, S3: null, S4: null, S5: null, S6: null, EVAL: null }; });
-                profRawData.sort((a,b) => getTimestampMs(a.timestamp) - getTimestampMs(b.timestamp));
-                
-                profRawData.forEach(d => {
-                    if(studentData[d.athlete] !== undefined) {
-                        if (d.seance === "S4" || d.type === "amrap") {
-                            studentData[d.athlete].S4 = { raw: d };
-                        } else if (d.seance === "S5" || d.type === "deathby") {
-                            studentData[d.athlete].S5 = { raw: d };
-                        } else if (d.seance === "S6" || d.type === "repetition") {
-                            studentData[d.athlete].S6 = { raw: d };
-                        } else if (d.seance === "EVAL" || d.type === "evaluation") {
-                            studentData[d.athlete].EVAL = { raw: d };
-                        } else if(d.tours && d.tours.length > 0) {
-                            let sid = d.seance === "S1_5_TOURS" ? "S1" : d.seance;
-                            let sum1=0, sum2=0, sum3=0;
-                            d.tours.forEach(t => { sum1 += (t.ex1?.fait || t.squat?.fait || 0); sum2 += (t.ex2?.fait || t.plank?.fait || 0); sum3 += (t.ex3?.fait || t.pushup?.fait || 0); });
-                            let t1 = d.contrat.ex1 ? d.contrat.ex1.target*5 : (d.contrat.squat ? d.contrat.squat.target*5 : 0);
-                            let t2 = d.contrat.ex2 ? d.contrat.ex2.target*5 : (d.contrat.plank ? d.contrat.plank.target*5 : 0);
-                            let t3 = d.contrat.ex3 ? d.contrat.ex3.target*5 : (d.contrat.pushup ? d.contrat.pushup.target*5 : 0);
-                            let moy = Math.round((calcPercent(sum1,t1)+calcPercent(sum2,t2)+calcPercent(sum3,t3))/3);
-                            if(studentData[d.athlete][sid] !== undefined) studentData[d.athlete][sid] = { moy: moy, raw: d };
-                        }
-                    }
-                });
-
-                tbody.innerHTML = '';
-                currentRoster.forEach(athlete => {
-                    let s1 = studentData[athlete].S1, s2 = studentData[athlete].S2, s3 = studentData[athlete].S3, s4 = studentData[athlete].S4;
-                    let s5 = studentData[athlete].S5, s6 = studentData[athlete].S6, ev = studentData[athlete].EVAL;
-                    let s1H = s1 ? `<span class="badge ${getBadgeClass(s1.moy)}">${s1.moy}%</span>` : `<span class="badge badge-gris">N/A</span>`;
-                    let s2H = s2 ? `<span class="badge ${getBadgeClass(s2.moy)}">${s2.moy}%</span>` : `<span class="badge badge-gris">N/A</span>`;
-                    let s3H = s3 ? `<span class="badge ${getBadgeClass(s3.moy)}">${s3.moy}%</span>` : `<span class="badge badge-gris">N/A</span>`;
-                    let s4H = s4 ? `<span class="badge ${s4.raw.resultats.badge}">${s4.raw.resultats.tours}T +${s4.raw.resultats.repsSup}</span>` : `<span class="badge badge-gris">N/A</span>`;
-                    let s5H = s5 ? `<span class="badge ${s5.raw.deathBy?.badge || 'badge-gris'}">${s5.raw.deathBy?.mins || 0}m</span>` : `<span class="badge badge-gris">N/A</span>`;
-                    let s6H = s6 ? `<span class="badge ${s6.raw.wod1?.badge || 'badge-gris'}">C${s6.raw.wod1?.contrat || '-'}</span>` : `<span class="badge badge-gris">N/A</span>`;
-                    let evH = ev ? `<span class="badge ${ev.raw.evaluation.badge}" style="font-size:0.95rem;">${ev.raw.evaluation.noteFinale}/20</span>` : `<span class="badge badge-gris">N/A</span>`;
-                    
-                    let moys = [];
-                    if(s1) moys.push(s1.moy); if(s2) moys.push(s2.moy); if(s3) moys.push(s3.moy);
-                    let globalMoy = moys.length > 0 ? Math.round(moys.reduce((a,b)=>a+b,0)/moys.length) : null;
-                    let globalHtml = globalMoy !== null ? `<span class="badge ${getBadgeClass(globalMoy)}">${globalMoy}%</span>` : `-`;
-                    let safeName = encodeURIComponent(athlete);
-
-                    tbody.innerHTML += `<tr data-student="${String(athlete).replace(/&/g,'&amp;').replace(/\"/g,'&quot;')}"><td>${athlete}</td><td>${s1H}</td><td>${s2H}</td><td>${s3H}</td><td>${s4H}</td><td>${s5H}</td><td>${s6H}</td><td>${evH}</td><td>${globalHtml}</td><td><button class="btn-secondary" style="margin:0; padding:4px 8px;" onclick="showStudentDetails('${safeName}')">🔍</button></td></tr>`;
-                });
-                profMatrixData = studentData;
-                renderProfessorClassSummary();
-                filterClassRows();
-            } catch (e) { tbody.innerHTML = `<tr><td colspan="10" style="color:var(--danger);">Erreur réseau.</td></tr>`; }
-        }
-
-        function renderProfessorClassSummary() {
-            const el = document.getElementById('prof-class-summary');
-            if (!el) return;
-            const names = currentRoster || [];
-            const evaluated = names.filter(n => ['S1','S2','S3','S4','S5','S6','EVAL'].some(k => profMatrixData[n]?.[k]));
-            const official = names.map(n => profMatrixData[n]?.EVAL?.raw?.evaluation?.noteFinale).filter(v => Number.isFinite(Number(v))).map(Number);
-            const mean = official.length ? (official.reduce((a,b)=>a+b,0)/official.length).toFixed(1) : '—';
-            const noData = names.length - evaluated.length;
-            const pending = getLocalPendingForClass(document.getElementById('filter-class').value).length;
-            el.innerHTML = `
-                <div class="dashboard-stat"><strong>${names.length}</strong><span>Élèves dans la classe</span></div>
-                <div class="dashboard-stat"><strong>${evaluated.length}</strong><span>Avec au moins un résultat</span></div>
-                <div class="dashboard-stat"><strong>${noData}</strong><span>Sans résultat</span></div>
-                <div class="dashboard-stat"><strong>${mean}${mean !== '—' ? '/20' : ''}</strong><span>Moyenne des notes officielles</span></div>`;
-            if (pending) el.innerHTML += `<div style="grid-column:1/-1;color:var(--warning);font-size:.8rem;">⏳ ${pending} résultat(s) locaux en attente de synchronisation sur cet appareil.</div>`;
+            } catch (e) {
+                console.error(e);
+                showAlert('❌ Impossible d’enregistrer les points.');
+            }
         }
 
         function filterClassRows() {
-            const input = document.getElementById('student-search');
-            const query = (input?.value || '').trim().toLocaleLowerCase('fr');
-            document.querySelectorAll('#matrix-body tr[data-student]').forEach(row => {
-                row.style.display = row.dataset.student.toLocaleLowerCase('fr').includes(query) ? '' : 'none';
+            const q = (document.getElementById('student-search')?.value || '').trim().toLowerCase();
+            document.querySelectorAll('#matrix-body tr').forEach(tr => {
+                const text = (tr.textContent || '').toLowerCase();
+                tr.style.display = !q || text.includes(q) ? '' : 'none';
             });
         }
 
-        function csvCell(value) {
-            let text = value === null || value === undefined ? '' : String(value);
-            if (/^[=+@\-]/.test(text)) text = "'" + text;
-            return '"' + text.replace(/"/g, '""') + '"';
+        function updateProfClassSummary() {
+            const host = document.getElementById('prof-class-summary');
+            if (!host) return;
+            const total = currentRoster.length;
+            if (!total) { host.innerHTML = ''; return; }
+            let evaluated = 0, withEval = 0, noteSum = 0, noteCount = 0;
+            currentRoster.forEach(name => {
+                const st = profMatrixData[name] || {};
+                if ((st.allRecords || []).length) evaluated++;
+                if (st.EVAL && typeof st.EVAL.noteFinale === 'number') { withEval++; noteSum += st.EVAL.noteFinale; noteCount++; }
+            });
+            const avg = noteCount ? (noteSum / noteCount).toFixed(1).replace('.', ',') : '—';
+            const rate = Math.round((evaluated / total) * 100);
+            host.innerHTML = `
+                <div class="dashboard-stat"><strong>${total}</strong><span>Élèves dans la classe</span></div>
+                <div class="dashboard-stat"><strong>${evaluated}</strong><span>Ont au moins 1 séance</span></div>
+                <div class="dashboard-stat"><strong>${avg}/20</strong><span>Moyenne évaluation (${withEval})</span></div>
+                <div class="dashboard-stat"><strong>${rate}%</strong><span>Progression enregistrée</span></div>`;
         }
 
         function exportClassCSV() {
-            const classId = document.getElementById('filter-class').value;
-            if (!classId || !currentRoster.length) return showAlert('⚠️ Sélectionnez une classe avec des élèves.');
-            const rows = [['Élève','S1 (%)','S2 (%)','S3 (%)','S4','S5','S6','Note officielle (/20)','Moyenne S1-S3']];
+            const className = document.getElementById('filter-class').value;
+            if (!className || !currentRoster.length) return showAlert('⚠️ Sélectionnez une classe avec des élèves.');
+            const sep = ';';
+            const lines = [['Eleve','S1','S2','S3','S4','S5','S6','Note_officielle','Moyenne_S1_S3'].join(sep)];
             currentRoster.forEach(name => {
-                const d = profMatrixData[name] || {};
-                const means = ['S1','S2','S3'].map(k => d[k]?.moy).filter(v => Number.isFinite(Number(v))).map(Number);
-                const avg = means.length ? Math.round(means.reduce((a,b)=>a+b,0)/means.length) : '';
-                rows.push([name,d.S1?.moy ?? '',d.S2?.moy ?? '',d.S3?.moy ?? '',d.S4 ? `${d.S4.raw.resultats?.tours ?? 0} tours + ${d.S4.raw.resultats?.repsSup ?? 0}` : '',d.S5?.raw?.deathBy?.mins ?? '',d.S6?.raw?.wod1?.contrat ?? '',d.EVAL?.raw?.evaluation?.noteFinale ?? '',avg]);
+                const st = profMatrixData[name] || {};
+                const p = k => st[k] !== null && st[k] !== undefined ? `${st[k]}%` : '';
+                const note = st.EVAL && typeof st.EVAL.noteFinale === 'number' ? String(st.EVAL.noteFinale).replace('.', ',') : '';
+                const vals = [st.S1, st.S2, st.S3].filter(v => v !== null && v !== undefined);
+                const moy = vals.length ? `${Math.round(vals.reduce((a,b)=>a+b,0)/vals.length)}%` : '';
+                lines.push([name, p('S1'), p('S2'), p('S3'), st.S4 ? `${st.S4.tours}T+${st.S4.repsSup}` : '', st.S5 ? `${st.S5.mins}min` : '', st.S6 ? `C${st.S6.contrat}` : '', note, moy].map(v => `"${String(v).replace(/"/g,'""')}"`).join(sep));
             });
-            const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(';')).join('\r\n');
-            const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+            const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
-            const a = document.createElement('a'); a.href = url; a.download = `CrossTraining_${classId.replace(/[^a-z0-9_-]/gi,'_')}.csv`;
-            document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-            showAlert('✅ Export CSV préparé.');
+            const a = document.createElement('a');
+            a.href = url; a.download = `CrossTraining_${className.replace(/[^a-z0-9]/gi,'_')}.csv`;
+            a.click(); URL.revokeObjectURL(url);
         }
 
         function printStudentDetails() {
-            const body = document.getElementById('modal-body');
-            if (!body || !body.innerHTML.trim()) return showAlert('Aucun bilan à imprimer.');
-            const win = window.open('', '_blank');
-            if (!win) return showAlert('Autorisez les fenêtres surgissantes pour imprimer le bilan.');
-            win.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Bilan élève</title><style>body{font-family:Arial,sans-serif;color:#111;padding:24px}h2,h3{color:#111}table{width:100%;border-collapse:collapse}td,th{padding:6px;border:1px solid #ccc}</style></head><body><h1>Bilan Cross Training – ${document.getElementById('modal-title').textContent}</h1>${body.innerHTML}</body></html>`);
-            win.document.close(); win.focus(); setTimeout(()=>win.print(),300);
+            const title = document.getElementById('modal-title')?.textContent || 'Bilan élève';
+            const body = document.getElementById('modal-body')?.innerHTML || '';
+            let box = document.getElementById('print-report');
+            if (!box) {
+                box = document.createElement('div');
+                box.id = 'print-report';
+                document.body.appendChild(box);
+            }
+            box.innerHTML = `<h1 style="margin:0 0 8px;">${title}</h1><p style="margin:0 0 14px;color:#555;">Classe : ${document.getElementById('filter-class').value || ''} • Édité le ${new Date().toLocaleDateString('fr-FR')}</p>${body}`;
+            document.body.classList.add('print-student-report');
+            window.print();
+            setTimeout(() => document.body.classList.remove('print-student-report'), 300);
         }
 
-        function showStudentDetails(encodedName) {
-            let athlete = decodeURIComponent(encodedName);
-            let data = profMatrixData[athlete];
-            let html = `<h4 style="margin-top:0; border-bottom:1px solid rgba(255,255,255,0.2); padding-bottom:0.5rem;">${athlete}</h4>`;
-            
-            if(!data.S1 && !data.S2 && !data.S3 && !data.S4 && !data.S5 && !data.S6 && !data.EVAL) html += `<p style="color:var(--text-muted);">Aucune donnée.</p>`;
-            else {
-                ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'EVAL'].forEach(sid => {
-                    if(data[sid]) {
-                        let d = data[sid].raw;
-                        if(sid === 'S4' || d.type === 'amrap') {
-                            html += `
-                            <div style="background:rgba(0,0,0,0.2); padding:1rem; border-radius:8px; margin-bottom:1rem;">
-                                <strong style="color:#ec4899;">S4 (AMRAP) - Score : ${d.resultats.tours} Tours + ${d.resultats.repsSup} reps</strong>
-                                <p style="font-size:0.75rem; color:var(--text-muted); margin: 5px 0;">Juge : ${d.juge} | ${formatTimestampFR(d.timestamp)}</p>
-                                <p style="font-size:0.85rem; color:var(--danger); margin-bottom:5px;">❌ ${d.resultats.noRep} No-Rep</p>
-                                <span class="badge ${d.resultats.badge}" style="font-size:0.75rem;">${d.resultats.profilTitle}</span>
-                            </div>`;
-                        } else if(sid === 'S5' || d.type === 'deathby') {
-                            const jugesTxt = d.juge2 ? `${d.juge} & ${d.juge2}` : d.juge;
-                            const partTxt = d.partenaire || d.teamWod?.athlete2;
-                            html += `
-                            <div style="background:rgba(0,0,0,0.2); padding:1rem; border-radius:8px; margin-bottom:1rem;">
-                                <strong style="color:var(--danger);">S5 (Death By) - ${d.deathBy?.mins || 0} min validées (❌ ${d.deathBy?.noRep || 0} No-Rep)</strong>
-                                <p style="font-size:0.75rem; color:var(--text-muted); margin: 5px 0;">Juge(s) : ${jugesTxt} | ${formatTimestampFR(d.timestamp)}</p>
-                                ${d.teamWod ? `<p style="font-size:0.8rem; color:var(--secondary); margin:4px 0;">Team WOD 170${partTxt ? ' (avec ' + partTxt + ')' : ''} : ${d.teamWod.timeStr} (❌ ${d.teamWod.noRep} No-Rep)</p>` : ''}
-                            </div>`;
-                        } else if(sid === 'S6' || d.type === 'repetition') {
-                            const jugesTxt = d.juge2 ? `${d.juge} & ${d.juge2}` : d.juge;
-                            const partTxt = d.partenaire || d.teamWodRef?.athlete2;
-                            const mvtsLine = (d.wod1?.movements && d.wod1?.levels) ? `<p style="font-size:0.78rem; color:var(--text-main); margin:4px 0;">Mouvements : ${d.wod1.movements.map((m, i) => `${m} N${d.wod1.levels[i]}${d.wod1.mvtNoReps ? ` (${d.wod1.mvtNoReps[i]} NR)` : ''}`).join(' • ')}</p>` : '';
-                            const roundsLine = d.wod1?.roundsStatus ? `<p style="font-size:0.78rem; margin:4px 0;">Rounds : ${d.wod1.roundsStatus.map((ok, i) => `R${i+1}${ok ? '✅' : '❌'}`).join(' ')}</p>` : '';
-                            html += `
-                            <div style="background:rgba(0,0,0,0.2); padding:1rem; border-radius:8px; margin-bottom:1rem;">
-                                <strong style="color:#06b6d4;">S6 (Répétition) - Contrat ${d.wod1?.contrat} (Niveaux ${d.wod1?.levels?.join('/')})</strong>
-                                <p style="font-size:0.75rem; color:var(--text-muted); margin: 5px 0;">Juge(s) : ${jugesTxt} | ${formatTimestampFR(d.timestamp)}</p>
-                                ${mvtsLine}
-                                ${roundsLine}
-                                <p style="font-size:0.8rem; color:var(--danger); margin:4px 0;">❌ ${d.wod1?.totalNoRep || 0} No-Rep • ${d.wod1?.title || ''}</p>
-                                ${partTxt ? `<p style="font-size:0.8rem; color:var(--secondary); margin:4px 0;">Binôme WOD 2 : ${partTxt} (${d.teamWodRef?.timeStr || '-'})</p>` : ''}
-                            </div>`;
-                        } else if(sid === 'EVAL' || d.type === 'evaluation') {
-                            const ev = d.evaluation;
-                            const jugesTxt = (d.juge2 || ev.juge2) ? `${d.juge} & ${d.juge2 || ev.juge2}` : d.juge;
-                            const partTxt = d.partenaire || ev.athlete2;
-                            html += `
-                            <div style="background:rgba(234,179,8,0.12); border:1px solid #eab308; padding:1rem; border-radius:8px; margin-bottom:1rem;">
-                                <strong style="color:#eab308;">📝 ÉVALUATION OFFICIELLE : ${ev.noteFinale} / 20</strong>
-                                <p style="font-size:0.75rem; color:var(--text-muted); margin: 5px 0;">Juge(s) : ${jugesTxt}${partTxt ? ' • Binôme WOD 2 : ' + partTxt : ''} | ${formatTimestampFR(d.timestamp)}</p>
-                                <p style="font-size:0.8rem; margin:4px 0;">Maîtrise : <strong>${ev.noteMaitrise}/6</strong> (Niv ${ev.sumLvl}/12 = ${ev.ptsLvl}pt, NoRep ${ev.noRep} = ${ev.ptsNoRep}pt)</p>
-                                <p style="font-size:0.8rem; margin:4px 0;">Performance : <strong>${ev.notePerf}/6</strong> (Contrat ${ev.contrat} = ${ev.ptsContrat}pt, WOD2 ${ev.timeStr} = ${ev.ptsTemps}pt)</p>
-                                <p style="font-size:0.8rem; margin:4px 0;">Juge/Coach : <strong>${ev.ptsJuge}/4</strong> • Préparation : <strong>${ev.ptsPrepa}/4</strong></p>
-                            </div>`;
-                        } else {
-                            let cfg = SESSIONS[sid] || SESSIONS["S1"];
-                            html += `
-                            <div style="background:rgba(0,0,0,0.2); padding:1rem; border-radius:8px; margin-bottom:1rem;">
-                                <strong style="color:var(--primary);">${sid} - Note : ${data[sid].moy}%</strong>
-                                <p style="font-size:0.75rem; color:var(--text-muted); margin: 5px 0;">Juge : ${d.juge} | ${formatTimestampFR(d.timestamp)}</p>
-                                <table style="width:100%; font-size:0.75rem; margin-top:0.5rem; text-align:center; border-collapse:collapse;">
-                                    <tr style="border-bottom:1px solid rgba(255,255,255,0.1);"><th style="padding:2px;text-align:left;">Atelier</th><th style="padding:2px;">Contrat</th><th style="padding:2px;">Fait</th><th style="padding:2px;">Fautes</th></tr>`;
-                            
-                            let sum1=0, sum1E=0, sum2=0, sum2E=0, sum3=0, sum3E=0;
-                            d.tours.forEach(t => {
-                                sum1 += (t.ex1?.fait || t.squat?.fait || 0); sum1E += (t.ex1?.norep || t.squat?.norep || 0);
-                                sum2 += (t.ex2?.fait || t.plank?.fait || 0); sum2E += (t.ex2?.norep || t.plank?.norep || 0);
-                                sum3 += (t.ex3?.fait || t.pushup?.fait || 0); sum3E += (t.ex3?.norep || t.pushup?.norep || 0);
-                            });
-                            let t1 = d.contrat.ex1 ? d.contrat.ex1.target*5 : (d.contrat.squat ? d.contrat.squat.target*5 : 0);
-                            let t2 = d.contrat.ex2 ? d.contrat.ex2.target*5 : (d.contrat.plank ? d.contrat.plank.target*5 : 0);
-                            let t3 = d.contrat.ex3 ? d.contrat.ex3.target*5 : (d.contrat.pushup ? d.contrat.pushup.target*5 : 0);
+        // ================== VUE PROF (MATRICE) ==================
+        async function loadClassMatrix() {
+            const className = document.getElementById('filter-class').value;
+            const tbody = document.getElementById('matrix-body');
+            if(!className) { tbody.innerHTML = '<tr><td colspan="10">Sélectionnez une classe.</td></tr>'; currentRoster = []; updateProfClassSummary(); return; }
+            tbody.innerHTML = '<tr><td colspan="10">⏳ Chargement de la classe...</td></tr>';
+            try {
+                let roster = classesCache[className] ? [...classesCache[className]] : [];
+                if (roster.length === 0) {
+                    const classDoc = await db.collection('classes').doc(className).get();
+                    roster = classDoc.exists ? (classDoc.data().students || []) : [];
+                    if (roster.length > 0) {
+                        classesCache[className] = roster;
+                        persistClassesCache();
+                    }
+                }
+                currentRoster = roster;
 
-                            html += `<tr><td style="text-align:left; padding:2px;">${cfg.exos[0].name.substring(0,8)}</td><td>${t1}</td><td><span class="color-vert">${sum1}</span></td><td><span class="color-rouge">${sum1E}</span></td></tr>`;
-                            html += `<tr><td style="text-align:left; padding:2px;">${cfg.exos[1].name.substring(0,8)}</td><td>${t2}</td><td><span class="color-vert">${sum2}</span></td><td><span class="color-rouge">${sum2E}</span></td></tr>`;
-                            html += `<tr><td style="text-align:left; padding:2px;">${cfg.exos[2].name.substring(0,8)}</td><td>${t3}</td><td><span class="color-vert">${sum3}</span></td><td><span class="color-rouge">${sum3E}</span></td></tr>`;
-                            html += `</table></div>`;
-                        }
+                const snapshot = await db.collection('resultats').where('classe', '==', className).get();
+                profMatrixData = {};
+                currentClassRecords = [];
+                roster.forEach(s => { profMatrixData[s] = { S1: null, S2: null, S3: null, S4: null, S5: null, S6: null, EVAL: null, allRecords: [] }; });
+                const allDocs = [];
+                snapshot.forEach(doc => allDocs.push(Object.assign({_docId: doc.id}, doc.data())));
+                const localClassPending = getLocalPendingForClass(className);
+                if (localClassPending.length > 0) allDocs.push(...localClassPending);
+                allDocs.forEach(d => {
+                    currentClassRecords.push(d);
+                    if(!profMatrixData[d.athlete]) { profMatrixData[d.athlete] = { S1: null, S2: null, S3: null, S4: null, S5: null, S6: null, EVAL: null, allRecords: [] }; if(!roster.includes(d.athlete)) roster.push(d.athlete); }
+                    let sid = d.seance || "S1"; if(sid === "S1_5_TOURS") sid = "S1";
+                    profMatrixData[d.athlete].allRecords.push(d);
+                    if (sid === "S4" || d.type === "amrap") {
+                        profMatrixData[d.athlete].S4 = d.resultats;
+                    } else if (sid === "S5" || d.type === "deathby") {
+                        profMatrixData[d.athlete].S5 = {
+                            mins: d.deathBy ? d.deathBy.mins : 0,
+                            noRep: d.deathBy ? d.deathBy.noRep : 0,
+                            twTime: d.teamWod ? d.teamWod.timeStr : null,
+                            badge: d.deathBy ? d.deathBy.badge : 'badge-gris'
+                        };
+                    } else if (sid === "S6" || d.type === "repetition") {
+                        profMatrixData[d.athlete].S6 = d.wod1;
+                    } else if (sid === "EVAL" || d.type === "evaluation") {
+                        profMatrixData[d.athlete].EVAL = d.evaluation;
+                    } else if (d.tours && d.tours.length > 0) {
+                        let s1=0,s2=0,s3=0; d.tours.forEach(t => { s1 += (t.ex1?.fait || t.squat?.fait || 0); s2 += (t.ex2?.fait || t.plank?.fait || 0); s3 += (t.ex3?.fait || t.pushup?.fait || 0); });
+                        let t1 = d.contrat.ex1 ? d.contrat.ex1.target * 5 : (d.contrat.squat ? d.contrat.squat.target * 5 : 0);
+                        let t2 = d.contrat.ex2 ? d.contrat.ex2.target * 5 : (d.contrat.plank ? d.contrat.plank.target * 5 : 0);
+                        let t3 = d.contrat.ex3 ? d.contrat.ex3.target * 5 : (d.contrat.pushup ? d.contrat.pushup.target * 5 : 0);
+                        profMatrixData[d.athlete][sid] = Math.round((calcPercent(s1,t1) + calcPercent(s2,t2) + calcPercent(s3,t3))/3);
                     }
                 });
+                roster.sort(); tbody.innerHTML = '';
+                if(roster.length === 0) { tbody.innerHTML = '<tr><td colspan="10">Aucun élève.</td></tr>'; return; }
+                roster.forEach(student => {
+                    const st = profMatrixData[student];
+                    let v1 = st.S1 !== null ? `<span class="badge ${getBadgeClass(st.S1)}">${st.S1}%</span>` : `<span class="badge badge-gris">-</span>`;
+                    let v2 = st.S2 !== null ? `<span class="badge ${getBadgeClass(st.S2)}">${st.S2}%</span>` : `<span class="badge badge-gris">-</span>`;
+                    let v3 = st.S3 !== null ? `<span class="badge ${getBadgeClass(st.S3)}">${st.S3}%</span>` : `<span class="badge badge-gris">-</span>`;
+                    let v4 = st.S4 !== null ? `<span class="badge ${st.S4.badge}">${st.S4.tours}T + ${st.S4.repsSup}</span>` : `<span class="badge badge-gris">-</span>`;
+                    let v5 = st.S5 !== null ? `<span class="badge ${st.S5.badge}">${st.S5.mins}m${st.S5.twTime ? ' / ' + st.S5.twTime : ''}</span>` : `<span class="badge badge-gris">-</span>`;
+                    let v6 = st.S6 !== null ? `<span class="badge ${st.S6.badge}">C${st.S6.contrat} (${st.S6.totalNoRep} NR)</span>` : `<span class="badge badge-gris">-</span>`;
+                    let vEval = st.EVAL !== null ? `<span class="badge ${st.EVAL.badge}" style="font-size:0.9rem;">${st.EVAL.noteFinale}/20</span>` : `<span class="badge badge-gris">-</span>`;
+                    let scores = []; if(st.S1 !== null) scores.push(st.S1); if(st.S2 !== null) scores.push(st.S2); if(st.S3 !== null) scores.push(st.S3);
+                    let moy = scores.length > 0 ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : null;
+                    let vMoy = moy !== null ? `<span class="badge ${getBadgeClass(moy)}" style="font-size:0.95rem;">${moy}%</span>` : `<span class="badge badge-gris">-</span>`;
+                    const escapedName = student.replace(/'/g, "\\'");
+                    tbody.innerHTML += `<tr><td>${student}</td><td>${v1}</td><td>${v2}</td><td>${v3}</td><td>${v4}</td><td>${v5}</td><td>${v6}</td><td>${vEval}</td><td>${vMoy}</td><td><button style="background:var(--secondary); color:white; border:none; border-radius:6px; padding:6px 10px; font-weight:bold; cursor:pointer;" onclick="showStudentDetails('${escapedName}')">👁️ Voir</button></td></tr>`;
+                });
+                updateProfClassSummary();
+                renderTeacherGradeRoster();
+                filterClassRows();
+            } catch(e) { tbody.innerHTML = '<tr><td colspan="10">Erreur Firebase.</td></tr>'; }
+        }
+
+        function showStudentDetails(studentName) {
+            const st = profMatrixData[studentName]; if(!st) return;
+            document.getElementById('modal-title').textContent = studentName;
+            const body = document.getElementById('modal-body');
+            if(st.allRecords.length === 0) { body.innerHTML = '<p style="color:var(--text-muted); text-align:center;">Aucune séance enregistrée.</p>'; }
+            else {
+                let html = "";
+                st.allRecords.sort((a,b) => getTimestampMs(b.timestamp) - getTimestampMs(a.timestamp));
+                st.allRecords.forEach(d => {
+                    let sid = d.seance || "S1"; if(sid === "S1_5_TOURS") sid = "S1";
+                    
+                    if(sid === 'S4' || d.type === 'amrap') {
+                        html += `
+                        <div style="background:rgba(0,0,0,0.2); padding:1rem; border-radius:8px; margin-bottom:1rem;">
+                            <strong style="color:#ec4899;">S4 (AMRAP 10') - ${d.resultats.profilTitle}</strong>
+                            <p style="font-size:0.75rem; color:var(--text-muted); margin: 5px 0;">Juge : ${d.juge} | ${formatTimestampFR(d.timestamp)}</p>
+                            <p style="font-size:0.95rem; margin:0; color:white;"><strong>${d.resultats.tours} Tours</strong> + <strong>${d.resultats.repsSup} reps</strong> (<span class="color-rouge">${d.resultats.noRep} No-Rep</span>)</p>
+                        </div>`;
+                    } else if(sid === 'S5' || d.type === 'deathby') {
+                        const jugesTxt = d.juge2 ? `${d.juge} & ${d.juge2}` : d.juge;
+                        const partTxt = d.partenaire || d.teamWod?.athlete2;
+                        html += `
+                        <div style="background:rgba(0,0,0,0.2); padding:1rem; border-radius:8px; margin-bottom:1rem;">
+                            <strong style="color:var(--danger);">S5 (Death By) - ${d.deathBy?.mins || 0} min</strong>
+                            <p style="font-size:0.75rem; color:var(--text-muted); margin: 5px 0;">Juge(s) : ${jugesTxt} | ${formatTimestampFR(d.timestamp)}</p>
+                            <p style="font-size:0.85rem; margin:0; color:white;">${d.deathBy?.title || ''} (<span class="color-rouge">${d.deathBy?.noRep || 0} No-Rep</span>)${d.teamWod ? ` • Team WOD : <strong>${d.teamWod.timeStr}</strong> (${d.teamWod.noRep} No-Rep)` : ''}</p>
+                            ${partTxt ? `<p style="font-size:0.78rem; color:var(--secondary); margin:4px 0 0 0;">Binôme : <strong>${partTxt}</strong>${d.teamWod?.profilTitle ? ' (' + d.teamWod.profilTitle + ')' : ''}</p>` : ''}
+                        </div>`;
+                    } else if(sid === 'S6' || d.type === 'repetition') {
+                        const jugesTxt = d.juge2 ? `${d.juge} & ${d.juge2}` : d.juge;
+                        const partTxt = d.partenaire || d.teamWodRef?.athlete2;
+                        const tw = d.teamWodRef;
+                        const sp = tw?.split;
+                        const hasSplit = sp && (sp.mc?.a1 || sp.mc?.a2 || sp.pu?.a1 || sp.pu?.a2 || sp.sq?.a1 || sp.sq?.a2 || sp.jj?.a1 || sp.jj?.a2);
+                        const mvtsLine = (d.wod1?.movements && d.wod1?.levels) ? `<p style="font-size:0.78rem; color:var(--text-main); margin:4px 0;">Mouvements : ${d.wod1.movements.map((m, i) => `${m} N${d.wod1.levels[i]}${d.wod1.mvtNoReps ? ` (${d.wod1.mvtNoReps[i]} NR)` : ''}`).join(' • ')}</p>` : '';
+                        const roundsLine = d.wod1?.roundsStatus ? `<p style="font-size:0.78rem; margin:4px 0;">Rounds : ${d.wod1.roundsStatus.map((ok, i) => `R${i+1}${ok ? '✅' : '❌'}`).join(' ')}</p>` : '';
+                        const splitLine = hasSplit ? `<p style="font-size:0.76rem; color:var(--text-muted); margin:4px 0;">Répartition : MC (${sp.mc.a1 || '-'} / ${sp.mc.a2 || '-'}) • Pompes (${sp.pu.a1 || '-'} / ${sp.pu.a2 || '-'}) • Squats (${sp.sq.a1 || '-'} / ${sp.sq.a2 || '-'}) • Jacks (${sp.jj.a1 || '-'} / ${sp.jj.a2 || '-'})</p>` : '';
+                        html += `
+                        <div style="background:rgba(0,0,0,0.2); padding:1rem; border-radius:8px; margin-bottom:1rem;">
+                            <strong style="color:#06b6d4;">S6 (Répétition) - Contrat ${d.wod1?.contrat} (Niveaux ${d.wod1?.levels?.join('/') || '-'})</strong>
+                            <p style="font-size:0.75rem; color:var(--text-muted); margin: 5px 0;">Juge(s) : ${jugesTxt} | ${formatTimestampFR(d.timestamp)}</p>
+                            ${mvtsLine}
+                            ${roundsLine}
+                            <p style="font-size:0.8rem; color:var(--danger); margin:4px 0;">❌ ${d.wod1?.totalNoRep || 0} No-Rep • ${d.wod1?.title || ''}</p>
+                            ${partTxt ? `<p style="font-size:0.8rem; color:var(--secondary); margin:4px 0;">Binôme WOD 2 : ${partTxt} — Réel : <strong>${tw?.timeStr || '-'}</strong>${tw?.estTotalSec > 0 ? ` (Estimé : ${tw.estTimeStr})` : ''}</p>` : ''}
+                            ${splitLine}
+                        </div>`;
+                    } else if(sid === 'EVAL' || d.type === 'evaluation') {
+                        const ev = d.evaluation;
+                        const jugesTxt = d.juge2 ? `${d.juge} & ${d.juge2}` : d.juge;
+                        const partTxt = d.partenaire || ev.athlete2;
+                        html += `
+                        <div style="background:rgba(234,179,8,0.1); border:1px solid #eab308; padding:1rem; border-radius:8px; margin-bottom:1rem;">
+                            <strong style="color:#eab308; font-size:1.05rem;">📝 ÉVALUATION : ${ev.noteFinale} / 20 ${ev.profilTitle ? '— ' + ev.profilTitle : ''}</strong>
+                            <p style="font-size:0.75rem; color:var(--text-muted); margin: 5px 0;">Juge(s) : ${jugesTxt} | ${formatTimestampFR(d.timestamp)}</p>
+                            <p style="font-size:0.8rem; margin:0; line-height:1.5;">
+                                Maîtrise : <strong>${ev.noteMaitrise}/6</strong> (Niv: ${ev.levels.join('/')}, ${ev.noRep} NR)<br>
+                                Perf : <strong>${ev.notePerf}/6</strong> (Contrat ${ev.contrat}, WOD2: ${ev.timeStr}${partTxt ? ` avec <strong>${partTxt}</strong>` : ''})<br>
+                                Juge/Coach : <strong>${ev.ptsJuge}/4</strong> | Prépa WOD : <strong>${ev.ptsPrepa}/4</strong>
+                            </p>
+                        </div>`;
+                    } else if (d.tours && d.tours.length > 0) {
+                        const cfg = SESSIONS[sid] || SESSIONS["S1"];
+                        let s1=0,s2=0,s3=0, e1=0,e2=0,e3=0; 
+                        d.tours.forEach(t => { s1 += (t.ex1?.fait || t.squat?.fait || 0); e1 += (t.ex1?.norep || t.squat?.norep || 0); s2 += (t.ex2?.fait || t.plank?.fait || 0); e2 += (t.ex2?.norep || t.plank?.norep || 0); s3 += (t.ex3?.fait || t.pushup?.fait || 0); e3 += (t.ex3?.norep || t.pushup?.norep || 0); });
+                        
+                        let c1 = d.contrat.ex1 || d.contrat.squat; let c2 = d.contrat.ex2 || d.contrat.plank; let c3 = d.contrat.ex3 || d.contrat.pushup;
+                        html += `
+                        <div style="background:rgba(0,0,0,0.2); padding:1rem; border-radius:8px; margin-bottom:1rem;">
+                            <strong style="color:var(--primary);">${cfg.title}</strong>
+                            <p style="font-size:0.75rem; color:var(--text-muted); margin: 5px 0;">Juge : ${d.juge} | ${formatTimestampFR(d.timestamp)}</p>
+                            <table style="width:100%; font-size:0.8rem; border-collapse:collapse;">
+                                <tr style="border-bottom:1px solid rgba(255,255,255,0.1); color:var(--text-muted);"><td>Ex</td><td>Niv</td><td>Obj</td><td>Fait</td><td>Err</td></tr>
+                                <tr><td>${cfg.exos[0].name.substring(0,6)}</td><td>${c1.lvl}</td><td>${c1.target*5}</td><td class="color-vert">${s1}</td><td class="color-rouge">${e1}</td></tr>
+                                <tr><td>${cfg.exos[1].name.substring(0,6)}</td><td>${c2.lvl}</td><td>${c2.target*5}</td><td class="color-vert">${s2}</td><td class="color-rouge">${e2}</td></tr>
+                                <tr><td>${cfg.exos[2].name.substring(0,6)}</td><td>${c3.lvl}</td><td>${c3.target*5}</td><td class="color-vert">${s3}</td><td class="color-rouge">${e3}</td></tr>
+                            </table>
+                        </div>`;
+                    }
+                });
+                body.innerHTML = html;
             }
-            document.getElementById('modal-body').innerHTML = html;
             document.getElementById('prof-modal').style.display = 'flex';
         }
 
         function exportPDF() {
-            const classId = document.getElementById('filter-class').value;
-            if(!classId) return showAlert("⚠️ Sélectionnez une classe.");
-            if(currentRoster.length === 0) return showAlert("⚠️ Aucun résultat à exporter.");
-
-            document.getElementById('pdf-class-name').textContent = classId;
-            document.getElementById('pdf-date').textContent = new Date().toLocaleDateString('fr-FR');
-            const tbody = document.getElementById('pdf-tbody');
-            tbody.innerHTML = '';
-
-            currentRoster.forEach(athlete => {
-                let s1 = profMatrixData[athlete]?.S1, s2 = profMatrixData[athlete]?.S2, s3 = profMatrixData[athlete]?.S3, s4 = profMatrixData[athlete]?.S4;
-                let s5 = profMatrixData[athlete]?.S5, s6 = profMatrixData[athlete]?.S6, ev = profMatrixData[athlete]?.EVAL;
-                let s1H = s1 ? `<span class="pdf-b ${getPdfBadgeClass(s1.moy)}">${s1.moy}%</span>` : `<span class="pdf-gris">Abs</span>`;
-                let s2H = s2 ? `<span class="pdf-b ${getPdfBadgeClass(s2.moy)}">${s2.moy}%</span>` : `<span class="pdf-gris">Abs</span>`;
-                let s3H = s3 ? `<span class="pdf-b ${getPdfBadgeClass(s3.moy)}">${s3.moy}%</span>` : `<span class="pdf-gris">Abs</span>`;
-                let s4H = s4 ? `<span class="pdf-b ${s4.raw.resultats.badge.replace('badge-','pdf-')}">${s4.raw.resultats.tours}T+${s4.raw.resultats.repsSup}</span>` : `<span class="pdf-gris">Abs</span>`;
-                let s5H = s5 ? `<span class="pdf-b ${(s5.raw.deathBy?.badge || 'badge-gris').replace('badge-','pdf-')}">${s5.raw.deathBy?.mins || 0}m</span>` : `<span class="pdf-gris">Abs</span>`;
-                let s6H = s6 ? `<span class="pdf-b ${(s6.raw.wod1?.badge || 'badge-gris').replace('badge-','pdf-')}">C${s6.raw.wod1?.contrat || '-'}</span>` : `<span class="pdf-gris">Abs</span>`;
-                let evH = ev ? `<span class="pdf-b ${ev.raw.evaluation.badge.replace('badge-','pdf-')}">${ev.raw.evaluation.noteFinale}/20</span>` : `<span class="pdf-gris">-</span>`;
-                
-                let moys = [];
-                if(s1) moys.push(s1.moy); if(s2) moys.push(s2.moy); if(s3) moys.push(s3.moy);
-                let globalMoy = moys.length > 0 ? Math.round(moys.reduce((a,b)=>a+b,0)/moys.length) : null;
-                let gHtml = globalMoy !== null ? `<span class="pdf-b ${getPdfBadgeClass(globalMoy)}">${globalMoy}%</span>` : `-`;
-
-                tbody.innerHTML += `<tr data-student="${String(athlete).replace(/&/g,'&amp;').replace(/\"/g,'&quot;')}"><td>${athlete}</td><td>${s1H}</td><td>${s2H}</td><td>${s3H}</td><td>${s4H}</td><td>${s5H}</td><td>${s6H}</td><td>${evH}</td><td>${gHtml}</td></tr>`;
+            const className = document.getElementById('filter-class').value;
+            if(!className || currentRoster.length === 0) return showAlert("⚠️ Sélectionnez une classe avec des élèves.");
+            document.getElementById('pdf-class-name').textContent = className; document.getElementById('pdf-date').textContent = new Date().toLocaleDateString('fr-FR');
+            const pdfTbody = document.getElementById('pdf-tbody'); pdfTbody.innerHTML = '';
+            currentRoster.forEach(student => {
+                const st = profMatrixData[student];
+                let v1 = st.S1 !== null ? `<span class="pdf-b ${getPdfBadgeClass(st.S1)}">${st.S1}%</span>` : `<span class="pdf-gris">-</span>`;
+                let v2 = st.S2 !== null ? `<span class="pdf-b ${getPdfBadgeClass(st.S2)}">${st.S2}%</span>` : `<span class="pdf-gris">-</span>`;
+                let v3 = st.S3 !== null ? `<span class="pdf-b ${getPdfBadgeClass(st.S3)}">${st.S3}%</span>` : `<span class="pdf-gris">-</span>`;
+                let v4 = st.S4 !== null ? `<span class="pdf-b ${st.S4.badge === 'badge-vert' ? 'pdf-vert' : 'pdf-jaune'}">${st.S4.tours}T+${st.S4.repsSup}</span>` : `<span class="pdf-gris">-</span>`;
+                let v5 = st.S5 !== null ? `<span class="pdf-b pdf-jaune">${st.S5.mins}m</span>` : `<span class="pdf-gris">-</span>`;
+                let v6 = st.S6 !== null ? `<span class="pdf-b pdf-vert">C${st.S6.contrat}</span>` : `<span class="pdf-gris">-</span>`;
+                let vEval = st.EVAL !== null ? `<span class="pdf-b ${getPdfBadgeClass(Math.round((st.EVAL.noteFinale/20)*100))}">${st.EVAL.noteFinale}/20</span>` : `<span class="pdf-gris">-</span>`;
+                let scores = []; if(st.S1 !== null) scores.push(st.S1); if(st.S2 !== null) scores.push(st.S2); if(st.S3 !== null) scores.push(st.S3);
+                let moy = scores.length > 0 ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : null;
+                let vMoy = moy !== null ? `<span class="pdf-b ${getPdfBadgeClass(moy)}">${moy}%</span>` : `<span class="pdf-gris">-</span>`;
+                pdfTbody.innerHTML += `<tr><td>${student}</td><td>${v1}</td><td>${v2}</td><td>${v3}</td><td>${v4}</td><td>${v5}</td><td>${v6}</td><td>${vEval}</td><td>${vMoy}</td></tr>`;
             });
-
-            const element = document.getElementById('pdf-container');
-            element.style.display = 'block';
-
-            var opt = { margin: 10, filename: `Bilan_Global_EPS_${classId}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } };
-            html2pdf().set(opt).from(element).save().then(() => { element.style.display = 'none'; });
+            const element = document.getElementById('pdf-container'); element.style.display = 'block';
+            html2pdf().set({ margin: 10, filename: `Bilan_EPS_${className}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(element).save().then(() => { element.style.display = 'none'; showAlert("✅ PDF téléchargé !"); });
         }
     </script>
 </body>
